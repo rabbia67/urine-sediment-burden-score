@@ -1,0 +1,451 @@
+{
+  "description": "The focal term of Equation (5) applies the modulating factor to the weighted cross-entropy, so the modulating probability is p_y ** w_y rather than p_y. The effect is class dependent: the modulation is stronger for the rarest class, whose weight exceeds one, and weaker for the common classes, whose weights are below one.",
+  "gamma": 2.0,
+  "class_weights": {
+    "Background": 1.0,
+    "Cast": 0.5069711208343506,
+    "Crystal": 1.1137080192565918,
+    "Epithelial cell": 0.5655981302261353,
+    "Epithelial nucleus": 2.566153049468994,
+    "Erythrocyte": 0.5641442537307739,
+    "Leukocyte": 0.7150475978851318,
+    "Mycete": 0.9683778882026672
+  },
+  "modulation": {
+    "Background": {
+      "class_weight": 1.0,
+      "by_probability": {
+        "0.10": {
+          "pt_weighted_ce": 0.10000000149011612,
+          "pt_standard": 0.1,
+          "modulation_weighted_ce": 0.809999942779541,
+          "modulation_standard": 0.81,
+          "ratio": 0.9999999403953552
+        },
+        "0.30": {
+          "pt_weighted_ce": 0.30000001192092896,
+          "pt_standard": 0.3,
+          "modulation_weighted_ce": 0.4899999797344208,
+          "modulation_standard": 0.48999999999999994,
+          "ratio": 0.9999999403953552
+        },
+        "0.50": {
+          "pt_weighted_ce": 0.5,
+          "pt_standard": 0.5,
+          "modulation_weighted_ce": 0.25,
+          "modulation_standard": 0.25,
+          "ratio": 1.0
+        },
+        "0.60": {
+          "pt_weighted_ce": 0.6000000238418579,
+          "pt_standard": 0.6,
+          "modulation_weighted_ce": 0.15999998152256012,
+          "modulation_standard": 0.16000000000000003,
+          "ratio": 0.9999998807907104
+        },
+        "0.70": {
+          "pt_weighted_ce": 0.699999988079071,
+          "pt_standard": 0.7,
+          "modulation_weighted_ce": 0.09000000357627869,
+          "modulation_standard": 0.09000000000000002,
+          "ratio": 1.0
+        },
+        "0.90": {
+          "pt_weighted_ce": 0.8999999761581421,
+          "pt_standard": 0.9,
+          "modulation_weighted_ce": 0.010000004433095455,
+          "modulation_standard": 0.009999999999999995,
+          "ratio": 1.0000004768371582
+        },
+        "0.99": {
+          "pt_weighted_ce": 0.9900000095367432,
+          "pt_standard": 0.99,
+          "modulation_weighted_ce": 9.999980829888955e-05,
+          "modulation_standard": 0.00010000000000000018,
+          "ratio": 0.9999980926513672
+        }
+      }
+    },
+    "Cast": {
+      "class_weight": 0.5069711208343506,
+      "by_probability": {
+        "0.10": {
+          "pt_weighted_ce": 0.3111923336982727,
+          "pt_standard": 0.1,
+          "modulation_weighted_ce": 0.4744560122489929,
+          "modulation_standard": 0.81,
+          "ratio": 0.5857481360435486
+        },
+        "0.30": {
+          "pt_weighted_ce": 0.5431447625160217,
+          "pt_standard": 0.3,
+          "modulation_weighted_ce": 0.20871670544147491,
+          "modulation_standard": 0.48999999999999994,
+          "ratio": 0.4259524643421173
+        },
+        "0.50": {
+          "pt_weighted_ce": 0.7036982774734497,
+          "pt_standard": 0.5,
+          "modulation_weighted_ce": 0.0877947136759758,
+          "modulation_standard": 0.25,
+          "ratio": 0.3511788547039032
+        },
+        "0.60": {
+          "pt_weighted_ce": 0.7718432545661926,
+          "pt_standard": 0.6,
+          "modulation_weighted_ce": 0.05205550044775009,
+          "modulation_standard": 0.16000000000000003,
+          "ratio": 0.3253468871116638
+        },
+        "0.70": {
+          "pt_weighted_ce": 0.8345823287963867,
+          "pt_standard": 0.7,
+          "modulation_weighted_ce": 0.02736300602555275,
+          "modulation_standard": 0.09000000000000002,
+          "ratio": 0.30403339862823486
+        },
+        "0.90": {
+          "pt_weighted_ce": 0.9479867219924927,
+          "pt_standard": 0.9,
+          "modulation_weighted_ce": 0.002705381019040942,
+          "modulation_standard": 0.009999999999999995,
+          "ratio": 0.2705381214618683
+        },
+        "0.99": {
+          "pt_weighted_ce": 0.9949177503585815,
+          "pt_standard": 0.99,
+          "modulation_weighted_ce": 2.5829262085608207e-05,
+          "modulation_standard": 0.00010000000000000018,
+          "ratio": 0.25829261541366577
+        }
+      }
+    },
+    "Crystal": {
+      "class_weight": 1.1137080192565918,
+      "by_probability": {
+        "0.10": {
+          "pt_weighted_ce": 0.07696477323770523,
+          "pt_standard": 0.1,
+          "modulation_weighted_ce": 0.851993978023529,
+          "modulation_standard": 0.81,
+          "ratio": 1.0518443584442139
+        },
+        "0.30": {
+          "pt_weighted_ce": 0.26161688566207886,
+          "pt_standard": 0.3,
+          "modulation_weighted_ce": 0.5452096462249756,
+          "modulation_standard": 0.48999999999999994,
+          "ratio": 1.1126726865768433
+        },
+        "0.50": {
+          "pt_weighted_ce": 0.46210479736328125,
+          "pt_standard": 0.5,
+          "modulation_weighted_ce": 0.28933125734329224,
+          "modulation_standard": 0.25,
+          "ratio": 1.157325029373169
+        },
+        "0.60": {
+          "pt_weighted_ce": 0.5661419034004211,
+          "pt_standard": 0.6,
+          "modulation_weighted_ce": 0.18823285400867462,
+          "modulation_standard": 0.16000000000000003,
+          "ratio": 1.1764553785324097
+        },
+        "0.70": {
+          "pt_weighted_ce": 0.6721782088279724,
+          "pt_standard": 0.7,
+          "modulation_weighted_ce": 0.10746712982654572,
+          "modulation_standard": 0.09000000000000002,
+          "ratio": 1.1940791606903076
+        },
+        "0.90": {
+          "pt_weighted_ce": 0.8892819881439209,
+          "pt_standard": 0.9,
+          "modulation_weighted_ce": 0.012258478440344334,
+          "modulation_standard": 0.009999999999999995,
+          "ratio": 1.225847840309143
+        },
+        "0.99": {
+          "pt_weighted_ce": 0.988869309425354,
+          "pt_standard": 0.99,
+          "modulation_weighted_ce": 0.00012389227049425244,
+          "modulation_standard": 0.00010000000000000018,
+          "ratio": 1.2389227151870728
+        }
+      }
+    },
+    "Epithelial cell": {
+      "class_weight": 0.5655981302261353,
+      "by_probability": {
+        "0.10": {
+          "pt_weighted_ce": 0.2718954086303711,
+          "pt_standard": 0.1,
+          "modulation_weighted_ce": 0.5301362872123718,
+          "modulation_standard": 0.81,
+          "ratio": 0.6544892191886902
+        },
+        "0.30": {
+          "pt_weighted_ce": 0.5061284899711609,
+          "pt_standard": 0.3,
+          "modulation_weighted_ce": 0.2439090758562088,
+          "modulation_standard": 0.48999999999999994,
+          "ratio": 0.4977736175060272
+        },
+        "0.50": {
+          "pt_weighted_ce": 0.6756752133369446,
+          "pt_standard": 0.5,
+          "modulation_weighted_ce": 0.1051865667104721,
+          "modulation_standard": 0.25,
+          "ratio": 0.4207462668418884
+        },
+        "0.60": {
+          "pt_weighted_ce": 0.7490706443786621,
+          "pt_standard": 0.6,
+          "modulation_weighted_ce": 0.06296554207801819,
+          "modulation_standard": 0.16000000000000003,
+          "ratio": 0.39353466033935547
+        },
+        "0.70": {
+          "pt_weighted_ce": 0.8173117637634277,
+          "pt_standard": 0.7,
+          "modulation_weighted_ce": 0.03337499126791954,
+          "modulation_standard": 0.09000000000000002,
+          "ratio": 0.37083321809768677
+        },
+        "0.90": {
+          "pt_weighted_ce": 0.9421491026878357,
+          "pt_standard": 0.9,
+          "modulation_weighted_ce": 0.0033467262983322144,
+          "modulation_standard": 0.009999999999999995,
+          "ratio": 0.33467262983322144
+        },
+        "0.99": {
+          "pt_weighted_ce": 0.9943316578865051,
+          "pt_standard": 0.99,
+          "modulation_weighted_ce": 3.213010131730698e-05,
+          "modulation_standard": 0.00010000000000000018,
+          "ratio": 0.32130101323127747
+        }
+      }
+    },
+    "Epithelial nucleus": {
+      "class_weight": 2.566153049468994,
+      "by_probability": {
+        "0.10": {
+          "pt_weighted_ce": 0.0027154821436852217,
+          "pt_standard": 0.1,
+          "modulation_weighted_ce": 0.9945764541625977,
+          "modulation_standard": 0.81,
+          "ratio": 1.2278721332550049
+        },
+        "0.30": {
+          "pt_weighted_ce": 0.045521143823862076,
+          "pt_standard": 0.3,
+          "modulation_weighted_ce": 0.9110298752784729,
+          "modulation_standard": 0.48999999999999994,
+          "ratio": 1.8592445850372314
+        },
+        "0.50": {
+          "pt_weighted_ce": 0.16885384917259216,
+          "pt_standard": 0.5,
+          "modulation_weighted_ce": 0.6908038854598999,
+          "modulation_standard": 0.25,
+          "ratio": 2.7632155418395996
+        },
+        "0.60": {
+          "pt_weighted_ce": 0.26958900690078735,
+          "pt_standard": 0.6,
+          "modulation_weighted_ce": 0.5335001945495605,
+          "modulation_standard": 0.16000000000000003,
+          "ratio": 3.334376335144043
+        },
+        "0.70": {
+          "pt_weighted_ce": 0.4004034698009491,
+          "pt_standard": 0.7,
+          "modulation_weighted_ce": 0.3595159649848938,
+          "modulation_standard": 0.09000000000000002,
+          "ratio": 3.994621753692627
+        },
+        "0.90": {
+          "pt_weighted_ce": 0.7630960941314697,
+          "pt_standard": 0.9,
+          "modulation_weighted_ce": 0.056123461574316025,
+          "modulation_standard": 0.009999999999999995,
+          "ratio": 5.612346172332764
+        },
+        "0.99": {
+          "pt_weighted_ce": 0.974539041519165,
+          "pt_standard": 0.99,
+          "modulation_weighted_ce": 0.000648260407615453,
+          "modulation_standard": 0.00010000000000000018,
+          "ratio": 6.482604026794434
+        }
+      }
+    },
+    "Erythrocyte": {
+      "class_weight": 0.5641442537307739,
+      "by_probability": {
+        "0.10": {
+          "pt_weighted_ce": 0.27280715107917786,
+          "pt_standard": 0.1,
+          "modulation_weighted_ce": 0.5288094878196716,
+          "modulation_standard": 0.81,
+          "ratio": 0.6528512239456177
+        },
+        "0.30": {
+          "pt_weighted_ce": 0.5070151686668396,
+          "pt_standard": 0.3,
+          "modulation_weighted_ce": 0.24303404986858368,
+          "modulation_standard": 0.48999999999999994,
+          "ratio": 0.49598783254623413
+        },
+        "0.50": {
+          "pt_weighted_ce": 0.6763564944267273,
+          "pt_standard": 0.5,
+          "modulation_weighted_ce": 0.10474511981010437,
+          "modulation_standard": 0.25,
+          "ratio": 0.4189804792404175
+        },
+        "0.60": {
+          "pt_weighted_ce": 0.7496271729469299,
+          "pt_standard": 0.6,
+          "modulation_weighted_ce": 0.06268655508756638,
+          "modulation_standard": 0.16000000000000003,
+          "ratio": 0.3917909860610962
+        },
+        "0.70": {
+          "pt_weighted_ce": 0.8177356719970703,
+          "pt_standard": 0.7,
+          "modulation_weighted_ce": 0.033220283687114716,
+          "modulation_standard": 0.09000000000000002,
+          "ratio": 0.3691142499446869
+        },
+        "0.90": {
+          "pt_weighted_ce": 0.9422934651374817,
+          "pt_standard": 0.9,
+          "modulation_weighted_ce": 0.0033300442155450583,
+          "modulation_standard": 0.009999999999999995,
+          "ratio": 0.3330044150352478
+        },
+        "0.99": {
+          "pt_weighted_ce": 0.9943462014198303,
+          "pt_standard": 0.99,
+          "modulation_weighted_ce": 3.1965439120540395e-05,
+          "modulation_standard": 0.00010000000000000018,
+          "ratio": 0.3196544051170349
+        }
+      }
+    },
+    "Leukocyte": {
+      "class_weight": 0.7150475978851318,
+      "by_probability": {
+        "0.10": {
+          "pt_weighted_ce": 0.1927313655614853,
+          "pt_standard": 0.1,
+          "modulation_weighted_ce": 0.6516826152801514,
+          "modulation_standard": 0.81,
+          "ratio": 0.8045464158058167
+        },
+        "0.30": {
+          "pt_weighted_ce": 0.4227823317050934,
+          "pt_standard": 0.3,
+          "modulation_weighted_ce": 0.3331802785396576,
+          "modulation_standard": 0.48999999999999994,
+          "ratio": 0.6799597144126892
+        },
+        "0.50": {
+          "pt_weighted_ce": 0.6091850399971008,
+          "pt_standard": 0.5,
+          "modulation_weighted_ce": 0.1527363359928131,
+          "modulation_standard": 0.25,
+          "ratio": 0.6109453439712524
+        },
+        "0.60": {
+          "pt_weighted_ce": 0.6940129995346069,
+          "pt_standard": 0.6,
+          "modulation_weighted_ce": 0.09362804144620895,
+          "modulation_standard": 0.16000000000000003,
+          "ratio": 0.5851752758026123
+        },
+        "0.70": {
+          "pt_weighted_ce": 0.7748858332633972,
+          "pt_standard": 0.7,
+          "modulation_weighted_ce": 0.050676386803388596,
+          "modulation_standard": 0.09000000000000002,
+          "ratio": 0.5630709528923035
+        },
+        "0.90": {
+          "pt_weighted_ce": 0.9274301528930664,
+          "pt_standard": 0.9,
+          "modulation_weighted_ce": 0.005266382824629545,
+          "modulation_standard": 0.009999999999999995,
+          "ratio": 0.5266382694244385
+        },
+        "0.99": {
+          "pt_weighted_ce": 0.9928392767906189,
+          "pt_standard": 0.99,
+          "modulation_weighted_ce": 5.1275957957841456e-05,
+          "modulation_standard": 0.00010000000000000018,
+          "ratio": 0.5127595663070679
+        }
+      }
+    },
+    "Mycete": {
+      "class_weight": 0.9683778882026672,
+      "by_probability": {
+        "0.10": {
+          "pt_weighted_ce": 0.1075529009103775,
+          "pt_standard": 0.1,
+          "modulation_weighted_ce": 0.7964618802070618,
+          "modulation_standard": 0.81,
+          "ratio": 0.9832862615585327
+        },
+        "0.30": {
+          "pt_weighted_ce": 0.3116418719291687,
+          "pt_standard": 0.3,
+          "modulation_weighted_ce": 0.47383689880371094,
+          "modulation_standard": 0.48999999999999994,
+          "ratio": 0.9670140743255615
+        },
+        "0.50": {
+          "pt_weighted_ce": 0.5110803842544556,
+          "pt_standard": 0.5,
+          "modulation_weighted_ce": 0.23904238641262054,
+          "modulation_standard": 0.25,
+          "ratio": 0.9561695456504822
+        },
+        "0.60": {
+          "pt_weighted_ce": 0.6097707748413086,
+          "pt_standard": 0.6,
+          "modulation_weighted_ce": 0.1522788554430008,
+          "modulation_standard": 0.16000000000000003,
+          "ratio": 0.9517428874969482
+        },
+        "0.70": {
+          "pt_weighted_ce": 0.707939863204956,
+          "pt_standard": 0.7,
+          "modulation_weighted_ce": 0.08529912680387497,
+          "modulation_standard": 0.09000000000000002,
+          "ratio": 0.9477680325508118
+        },
+        "0.90": {
+          "pt_weighted_ce": 0.9030035138130188,
+          "pt_standard": 0.9,
+          "modulation_weighted_ce": 0.009408318437635899,
+          "modulation_standard": 0.009999999999999995,
+          "ratio": 0.9408318400382996
+        },
+        "0.99": {
+          "pt_weighted_ce": 0.9903147220611572,
+          "pt_standard": 0.99,
+          "modulation_weighted_ce": 9.38046068768017e-05,
+          "modulation_standard": 0.00010000000000000018,
+          "ratio": 0.9380460977554321
+        }
+      }
+    }
+  },
+  "measured": {
+    "available": false
+  }
+}

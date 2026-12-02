@@ -1,0 +1,159 @@
+{
+  "description": "Separates the selected-checkpoint validation scores from the maxima reached anywhere in each run, and records the resume segment that makes the SegFormer-B2 history start at epoch 19.",
+  "how_the_numbers_are_produced": {
+    "selected_checkpoint": "Chosen on validation mean Dice. save_checkpoint stores the epoch and the binary Dice measured at that same epoch, so the selected-checkpoint binary Dice is read from *_best.pth.",
+    "highest_binary_dice": "max(history['val_binary_dice']) in the training results JSON. A maximum over the epochs present in that history, not a score of the selected checkpoint.",
+    "segformer_history_span": "The run was resumed, history is re-initialised on resume, so the history spans epochs 19 to 109 and num_epochs is 91."
+  },
+  "models": {
+    "unet": {
+      "checkpoints": {
+        "unet_best.pth": {
+          "present": true,
+          "path": "outputs/seg_models/unet_best.pth",
+          "epoch": 115,
+          "val_dice_at_this_epoch": 0.944546722844237,
+          "val_binary_dice_at_this_epoch": 0.7923318147659302,
+          "best_dice_running": null,
+          "patience_counter": null,
+          "keys": [
+            "epoch",
+            "model_state_dict",
+            "optimizer_state_dict",
+            "val_binary_dice",
+            "val_dice"
+          ]
+        },
+        "unet_latest.pth": {
+          "present": false,
+          "path": "/home/rabbia/Downloads/Multi_class_segmentation_of_urine_sediment_and_morphometric_recovery_of_an_infection_burden_score(1)/code/outputs/seg_models/unet_latest.pth"
+        }
+      },
+      "training_results_json": {
+        "model": "U-Net (ResNet34)",
+        "encoder": "resnet34",
+        "pretrained": "imagenet",
+        "num_classes": 8,
+        "patch_size": 512,
+        "batch_size": 8,
+        "num_epochs": 145,
+        "best_val_dice": 0.944546722844237,
+        "best_val_binary_dice": 0.8016871213912964,
+        "final_train_loss": 0.18933369478917633,
+        "final_val_loss": 0.35884655949970085,
+        "training_time_seconds": 35988.278844833374,
+        "total_parameters": 24437384,
+        "hyperparameters": {
+          "learning_rate": 0.0001,
+          "encoder_lr_multiplier": 0.1,
+          "encoder_unfreeze_epoch": 10,
+          "weight_decay": 0.0001,
+          "scheduler": "CosineAnnealingWarmRestarts",
+          "loss": "CompoundLoss (0.5 Dice + 0.5 Focal)",
+          "patience": 30
+        }
+      },
+      "history_span": {
+        "first_epoch_in_history": null,
+        "last_epoch_in_history": null,
+        "n_epochs_in_history": 145,
+        "resumed": false
+      },
+      "reporting": {
+        "selected_epoch": 115,
+        "selected_mean_dice": 0.944546722844237,
+        "selected_binary_dice": 0.7923318147659302,
+        "highest_binary_dice_in_history": 0.8016871213912964,
+        "highest_binary_dice_epoch_known": false,
+        "highest_binary_dice_scope": "whole run"
+      }
+    },
+    "segformer": {
+      "checkpoints": {
+        "segformer_best.pth": {
+          "present": true,
+          "path": "outputs/seg_models/segformer_best.pth",
+          "epoch": 79,
+          "val_dice_at_this_epoch": 0.954329853183325,
+          "val_binary_dice_at_this_epoch": 0.8189036250114441,
+          "best_dice_running": 0.954329853183325,
+          "patience_counter": 0,
+          "keys": [
+            "best_dice",
+            "epoch",
+            "model_state_dict",
+            "optimizer_state_dict",
+            "patience_counter",
+            "val_binary_dice",
+            "val_dice"
+          ]
+        },
+        "segformer_latest.pth": {
+          "present": true,
+          "path": "outputs/seg_models/segformer_latest.pth",
+          "epoch": 109,
+          "val_dice_at_this_epoch": 0.9504580751839333,
+          "val_binary_dice_at_this_epoch": 0.8189364671707153,
+          "best_dice_running": 0.954329853183325,
+          "patience_counter": 30,
+          "keys": [
+            "best_dice",
+            "epoch",
+            "model_state_dict",
+            "optimizer_state_dict",
+            "patience_counter",
+            "val_binary_dice",
+            "val_dice"
+          ]
+        }
+      },
+      "training_results_json": {
+        "model": "SegFormer-B2",
+        "pretrained": "nvidia/segformer-b2-finetuned-ade-512-512",
+        "num_classes": 8,
+        "patch_size": 512,
+        "batch_size": 2,
+        "num_epochs": 91,
+        "best_val_dice": 0.954329853183325,
+        "best_val_binary_dice": 0.8218656182289124,
+        "training_time_seconds": 37337.41671872139,
+        "total_parameters": 27352776,
+        "trainable_parameters": 27352776,
+        "hyperparameters": {
+          "learning_rate": 6e-05,
+          "warmup_epochs": 5,
+          "weight_decay": 0.0001,
+          "scheduler": "PolynomialLR (power=0.9) with linear warmup",
+          "loss": "CompoundLoss (0.5 Dice + 0.5 Focal)",
+          "patience": 30
+        }
+      },
+      "history_span": {
+        "first_epoch_in_history": 19,
+        "last_epoch_in_history": 109,
+        "n_epochs_in_history": 91,
+        "resumed": true
+      },
+      "reporting": {
+        "selected_epoch": 79,
+        "selected_mean_dice": 0.954329853183325,
+        "selected_binary_dice": 0.8189036250114441,
+        "highest_binary_dice_in_history": 0.8218656182289124,
+        "highest_binary_dice_epoch_known": false,
+        "highest_binary_dice_scope": "epochs 19 to 109"
+      }
+    }
+  },
+  "class_weights_on_disk": {
+    "Background": 1.0,
+    "Cast": 0.5069711208343506,
+    "Crystal": 1.1137080192565918,
+    "Epithelial cell": 0.5655981302261353,
+    "Epithelial nucleus": 2.566153049468994,
+    "Erythrocyte": 0.5641442537307739,
+    "Leukocyte": 0.7150475978851318,
+    "Mycete": 0.9683778882026672
+  },
+  "class_weights_note": "The criterion is rebuilt from this file on every run and on every resume. A change to this file between the first and second segment of the SegFormer-B2 run rescales the loss without changing the predictions, which is the signature of the step between epochs 25 and 26. Confirm the date of this file against the run log.",
+  "class_weights_file_mtime": 1796204569.2358665
+}

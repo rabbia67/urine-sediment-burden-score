@@ -67,3 +67,6 @@ outputs/models/*.json
 # Patch arrays and checkpoints are too large for GitHub
 outputs/seg_results/patches_*.npy
 outputs/seg_models/
+
+# Full-image prediction arrays are too large for GitHub
+outputs/seg_results/*_predictions_*.npy

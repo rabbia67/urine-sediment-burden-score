@@ -126,8 +126,11 @@ def load_or_predict(split: str, models_wanted, images):
             print(f"      {i + 1}/{len(images)}")
 
     for key, masks in buckets.items():
-        np.save(RESULTS_DIR / f"{split}_predictions_{key}.npy",
-                np.array(masks, dtype=np.uint8))
+        # Six training/validation frames are not 800 x 600, so a split can hold
+        # masks of more than one shape; those cannot be stacked and are not cached.
+        if len({m.shape for m in masks}) == 1:
+            np.save(RESULTS_DIR / f"{split}_predictions_{key}.npy",
+                    np.array(masks, dtype=np.uint8))
         preds[key] = masks
     return preds
 
@@ -296,7 +299,7 @@ def main():
 
     out = RESULTS_DIR / "metric_audit.json"
     with open(out, "w") as handle:
-        json.dump(payload, handle, indent=2)
+        json.dump(payload, handle, indent=2, default=float)
     print(f"\nSaved: {out}")
 
 

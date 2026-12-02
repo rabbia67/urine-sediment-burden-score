@@ -446,6 +446,53 @@
     }
   },
   "measured": {
-    "available": false
+    "available": true,
+    "n_patches": 80,
+    "per_model": {
+      "unet": {
+        "compound_loss": {
+          "weighted_ce": {
+            "mean": 0.38634700030088426,
+            "sd": 0.04471716043219388
+          },
+          "standard": {
+            "mean": 0.38660436384379865,
+            "sd": 0.044944364757403966
+          }
+        },
+        "gradient_norm": {
+          "weighted_ce": {
+            "mean": 1.329694244056376,
+            "sd": 1.542915827686322
+          },
+          "standard": {
+            "mean": 1.3314484987590869,
+            "sd": 1.541825093651927
+          }
+        }
+      },
+      "segformer": {
+        "compound_loss": {
+          "weighted_ce": {
+            "mean": 0.09032762330025434,
+            "sd": 0.031156931325647823
+          },
+          "standard": {
+            "mean": 0.0905300423502922,
+            "sd": 0.03134761845836675
+          }
+        },
+        "gradient_norm": {
+          "weighted_ce": {
+            "mean": 0.588014190374642,
+            "sd": 1.981977688661089
+          },
+          "standard": {
+            "mean": 0.588681558335057,
+            "sd": 1.9818926335153157
+          }
+        }
+      }
+    }
   }
 }

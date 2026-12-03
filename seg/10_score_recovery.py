@@ -234,7 +234,7 @@ def compare(reference: np.ndarray, predicted: np.ndarray,
 # Predictions
 # ---------------------------------------------------------------------------
 
-def load_or_predict(models_wanted, test_images):
+def load_or_predict(models_wanted, test_images, suffix=""):
     """Return {model_key: list of (H, W) predicted masks}.
 
     Cached .npy files are used when present. Anything missing is predicted
@@ -243,7 +243,7 @@ def load_or_predict(models_wanted, test_images):
     preds = {}
     missing = []
     for key in models_wanted:
-        cached = RESULTS_DIR / f"test_predictions_{key}.npy"
+        cached = RESULTS_DIR / f"test_predictions_{key}{suffix}.npy"
         if cached.exists():
             arr = np.load(cached)
             preds[key] = [arr[i] for i in range(len(arr))]
@@ -390,7 +390,12 @@ def main():
     parser.add_argument("--models", nargs="+", default=["unet", "segformer", "fusion"])
     parser.add_argument("--weight-grid", action="store_true",
                         help="Also score the alternative weight triples, to show how much the result depends on the prespecified 0.5, 0.3, 0.2")
+    parser.add_argument("--prediction-suffix", default="",
+                        help="Score saved predictions test_predictions_<model>_<suffix>.npy, "
+                             "for example 'overlap' for the masks written by "
+                             "12_overlap_inference.py; outputs carry the same suffix")
     args = parser.parse_args()
+    suffix = f"_{args.prediction_suffix}" if args.prediction_suffix else ""
 
     RESULTS_DIR.mkdir(parents=True, exist_ok=True)
     FIGURES_DIR.mkdir(parents=True, exist_ok=True)
@@ -426,7 +431,11 @@ def main():
     print(f"    largest difference from the stored reference score: {drift:.2e}")
 
     print("\n[3] Predicted masks")
-    predictions = load_or_predict(args.models, test_images)
+    predictions = load_or_predict(args.models, test_images, suffix)
+    absent = [k for k in args.models if suffix and not
+              (RESULTS_DIR / f"test_predictions_{k}{suffix}.npy").exists()]
+    if absent:
+        raise SystemExit(f"No saved predictions with suffix '{suffix}' for {absent}")
     del test_images
 
     predicted_components = {}
@@ -501,16 +510,16 @@ def main():
                   f"agreement = {shown['band_exact_agreement']:.4f}")
         payload["weight_sensitivity"] = grid
 
-    out = RESULTS_DIR / "score_recovery.json"
+    out = RESULTS_DIR / f"score_recovery{suffix}.json"
     with open(out, "w") as handle:
         json.dump(payload, handle, indent=2)
     print(f"\nSaved: {out}")
 
     plot_scatter(reference_score, predicted_scores, p33, p66,
-                 FIGURES_DIR / "fig09_score_recovery_scatter.png")
+                 FIGURES_DIR / f"fig09_score_recovery_scatter{suffix}.png")
     plot_bland_altman(reference_score, predicted_scores,
-                      FIGURES_DIR / "fig10_score_bland_altman.png")
-    plot_band_confusion(results, FIGURES_DIR / "fig11_band_confusion.png")
+                      FIGURES_DIR / f"fig10_score_bland_altman{suffix}.png")
+    plot_band_confusion(results, FIGURES_DIR / f"fig11_band_confusion{suffix}.png")
 
     print("\n" + "=" * 66)
     print("SCORE RECOVERY COMPLETE")

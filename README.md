@@ -211,6 +211,18 @@ Per-image binary Dice on the test images. The ordering of the two networks depen
 | SegFormer-B2 | 0.7267 | 0.7989 |
 | Probability fusion | 0.7905 | 0.8153 |
 
+Per-class pooled Dice under overlapping inference:
+
+| Class | U-Net | SegFormer-B2 | Probability fusion |
+|---|---|---|---|
+| Cast | 0.7259 | 0.7580 | 0.7600 |
+| Crystal | 0.8430 | 0.8637 | 0.8829 |
+| Epithelial cell | 0.8323 | 0.8431 | 0.8486 |
+| Epithelial nucleus | 0.7107 | 0.7386 | 0.7388 |
+| Erythrocyte | 0.8619 | 0.8713 | 0.8754 |
+| Leukocyte | 0.8020 | 0.7893 | 0.8205 |
+| Mycete | 0.8639 | 0.8728 | 0.8808 |
+
 ### Fusion rules
 
 No rule fitted on validation improves on the equal average (per-image binary Dice, test).
@@ -227,13 +239,21 @@ No rule fitted on validation improves on the equal average (per-image binary Dic
 
 ### Recovery of the infection-burden score
 
-Score computed from predicted masks against the score from reference masks, 268 test images.
+Score computed from predicted masks against the score from reference masks, 268 test images, non-overlapping inference.
 
 | Model | Pearson r | ICC(2,1) | MAE | Exact band | Within one band | Weighted κ |
 |---|---|---|---|---|---|---|
 | U-Net (ResNet-34) | 0.894 | 0.892 | 0.020 | 87.3% | 97.8% | 0.851 |
 | SegFormer-B2 | 0.806 | 0.774 | 0.037 | 81.0% | 95.1% | 0.751 |
 | Probability fusion | 0.862 | 0.850 | 0.025 | 85.4% | 96.6% | 0.812 |
+
+The same analysis on the masks from overlapping inference (`seg/10_score_recovery.py --prediction-suffix overlap`, written to `score_recovery_overlap.json`). Which system recovers the score best depends on the inference protocol.
+
+| Model | Pearson r | ICC(2,1) | MAE | Exact band | Within one band | Weighted κ |
+|---|---|---|---|---|---|---|
+| U-Net (ResNet-34) | 0.928 | 0.927 | 0.016 | 88.4% | 98.1% | 0.867 |
+| SegFormer-B2 | 0.937 | 0.935 | 0.015 | 88.8% | 98.5% | 0.880 |
+| Probability fusion | 0.937 | 0.936 | 0.014 | 89.6% | 98.5% | 0.884 |
 
 ### Figures
 
@@ -252,6 +272,7 @@ All figures are in `outputs/seg_figures/`.
 | `fig09_score_recovery_scatter.png` | Predicted against reference score |
 | `fig10_score_bland_altman.png` | Bland–Altman plots of the score |
 | `fig11_band_confusion.png` | Burden-band confusion matrices |
+| `fig09`–`fig11` `*_overlap.png` | The three score-recovery figures under overlapping inference |
 | `fig12_seam_artifacts.png` | False positives at patch seams |
 | `fig13_focal_modulation.png` | Focal modulation comparison |
 

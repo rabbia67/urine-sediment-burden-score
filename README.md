@@ -1,10 +1,34 @@
-# Urinary sediment segmentation
+# Box-supervised multi-class segmentation of urine sediment microscopy
 
-Multi-class segmentation of the public Urinary Sediment detection set, with an infection-burden score counted from the painted masks.
+Code, numeric results and figures for the paper
 
-PASCAL VOC boxes are filled into eight-class masks. Where two boxes overlap, the smaller box is painted last. U-Net with a ResNet-34 encoder and SegFormer-B2 are trained on the same 512×512 patches. On a full image, probability fusion is the pixel-wise mean of the two softmax maps, followed by the argmax. The held-out scores below are agreement with those filled boxes.
+> **Box-supervised multi-class segmentation of urine sediment microscopy: a U-Net and SegFormer benchmark with probability fusion and recovery of an image-level infection-burden score from predicted masks**
+>
+> Muhammad Faisal Abrar, M Khurram Umair, Rabbia Waheed, Jaysh Muhammad, Sikandar Ali, It Ee Lee, Salman Jan
 
-The images are not in this repository.
+The manuscript is under review. A citation entry is given [below](#citation).
+
+## Overview
+
+The public Urinary Sediment collection is annotated with PASCAL VOC bounding boxes only. This repository turns those boxes into eight-class segmentation masks, trains two networks on them, and measures how well an image-level infection-burden score can be recovered from the predicted masks.
+
+- **Supervision.** Each box is filled with its class label. Where two boxes overlap, the smaller box is painted last. All reported scores are agreement with these box-derived masks, not with manual contours.
+- **Models.** U-Net with a ResNet-34 encoder and SegFormer-B2, trained on the same 512×512 patches with the same loss.
+- **Fusion.** The pixel-wise mean of the two softmax maps, followed by the argmax.
+- **Infection-burden score.** A weighted sum of three ranked area fractions, divided into low, intermediate and high bands at the training-set tertiles. It is a descriptive summary of the mask, not a clinical grade.
+
+The images and the trained checkpoints are not stored in this repository.
+
+## Contents
+
+- [Dataset](#dataset)
+- [Installation](#installation)
+- [Reproducing the results](#reproducing-the-results)
+- [Method summary](#method-summary)
+- [Results](#results)
+- [Repository layout](#repository-layout)
+- [Citation](#citation)
+- [License](#license)
 
 ## Dataset
 
@@ -12,15 +36,14 @@ The images are not in this repository.
 |---|---|
 | Images | 5,376 colour JPEG |
 | Official split | 4,256 train / 852 validation / 268 test |
-| Size | 5,370 images are 800×600. Six training or validation images are 768×576 or 768×568. Every test image is 800×600. |
-| Boxes | PASCAL VOC |
+| Image size | 5,370 images are 800×600; six training or validation images are 768×576 or 768×568; every test image is 800×600 |
+| Annotation | PASCAL VOC bounding boxes |
 | Classes | background, cast, crystal, epithelial cell, epithelial nucleus, erythrocyte, leukocyte, mycete |
 
-Class list, VOC layout, and the official split: [174614361/Urinary-Sediment-Dataset](https://github.com/174614361/Urinary-Sediment-Dataset).
+- Class list, VOC layout and official split: [174614361/Urinary-Sediment-Dataset](https://github.com/174614361/Urinary-Sediment-Dataset)
+- JPEG and XML files: [Google Drive folder](https://drive.google.com/drive/folders/18VqmoqK7dVSdxiyEE6qCfIpS8UOqqIBS)
 
-JPEG and XML files: [Google Drive folder](https://drive.google.com/drive/folders/18VqmoqK7dVSdxiyEE6qCfIpS8UOqqIBS).
-
-Place the extracted release at `data/urinary-sediment/` two directories above this repository, so the scripts find `JPEGImages/`, `Annotations/`, and `ImageSets/Main/`.
+Place the extracted release at `data/urinary-sediment/` two directories above this repository, so that the scripts find `JPEGImages/`, `Annotations/` and `ImageSets/Main/`.
 
 | VOC name | Class | Index |
 |---|---|---|
@@ -33,139 +56,60 @@ Place the extracted release at `data/urinary-sediment/` two directories above th
 | `leuko` | Leukocyte | 6 |
 | `mycete` | Mycete | 7 |
 
-## Training
-
-Patches are cut after the official image split. A patch whose foreground fraction is below 0.5% is discarded. The reported run kept 6,706 training patches (stride 256), 672 validation patches (stride 512), and 210 test patches (stride 512).
-
-Both networks minimise `0.5 Dice + 0.5 focal`, with focal γ = 2. The class weight multiplies the cross-entropy of the true class. Training runs for at most 200 epochs, does not stop before epoch 100, and then stops after 30 epochs without a better validation mean Dice.
-
-| | U-Net | SegFormer-B2 |
-|---|---|---|
-| Initialisation | ResNet-34, ImageNet | ADE20K, head replaced with 8 classes |
-| Batch size | 8 | 2 |
-| Learning rate | 1×10⁻⁴ | 6×10⁻⁵ |
-| Schedule | Cosine annealing with warm restarts | 5-epoch linear warm-up, then polynomial decay (power 0.9) |
-| Other | Encoder frozen through epoch 10, then unfrozen at epoch 11 and trained at 0.1× the learning rate. Weight decay 1×10⁻⁴. | Weight decay 1×10⁻⁴ |
-| Parameters | 24,437,384 | 27,352,776 |
-| Device | RTX 3090 | RTX 3090 |
-| Selected checkpoint | Epoch 115 | Epoch 79 |
-
-Mean Dice averages the seven foreground classes and scores a class that is absent from both the prediction and the image as 1. Binary Dice collapses every non-background label to one foreground class and does not give that credit.
-
-## Infection-burden score
-
-On each painted mask the score uses three area fractions: mycete, erythrocytes and leukocytes together, and epithelium (cell plus nucleus). Each fraction is mapped through its training-set mid-rank distribution. The weights are fixed:
-
-```
-S = 0.5 rank(mycete) + 0.3 rank(erythrocyte + leukocyte) + 0.2 rank(epithelium)
-```
-
-Tertiles use the 33.33 and 66.67 percentiles of `S` on the training images: 0.4663 and 0.5188. The same maps and cut-points are applied to validation and test. This score is not a clinical grade.
-
-## Reproduce
-
-Packages other than PyTorch are listed in `requirements-urinary-sediment.txt`. Training used PyTorch 2.14.0 with CUDA 12.6 on one RTX 3090.
+## Installation
 
 ```bash
-python seg/prepare_urinary_sediment.py
-python seg/01_seg_preprocessing.py
-python seg/02_unet_training.py
-python seg/03_segformer_training.py
+git clone https://github.com/rabbia67/urine-sediment-burden-score.git
+cd urine-sediment-burden-score
+python -m venv .venv && source .venv/bin/activate
+pip install -r requirements-torch-cu130.txt
+pip install -r requirements-urinary-sediment.txt
+```
+
+`requirements-torch-cu130.txt` pins PyTorch and torchvision for CUDA 13.0; choose the build that matches your driver if it differs. The reported networks were trained on a single NVIDIA RTX 3090.
+
+## Reproducing the results
+
+### 1. Masks, patches and training
+
+```bash
+python seg/prepare_urinary_sediment.py     # paint VOC boxes into masks
+python seg/01_seg_preprocessing.py         # patches, class weights, tertile labels
+python seg/02_unet_training.py             # U-Net (ResNet-34)
+python seg/03_segformer_training.py        # SegFormer-B2
+```
+
+`prepare_urinary_sediment.py` writes `SegmentationClass/` beside the downloaded images. Preprocessing writes patch arrays, class weights and tertile labels under `outputs/seg_results/`. Training writes checkpoints under `outputs/seg_models/`.
+
+### 2. Evaluation
+
+The evaluation and analysis scripts expect `unet_best.pth` and `segformer_best.pth` in `outputs/seg_models/`.
+
+```bash
 python seg/04_seg_evaluation.py --test-only
 python seg/04b_ensemble_eval.py
 ```
 
-`prepare_urinary_sediment.py` writes `SegmentationClass/` beside the downloaded images. Preprocessing writes patch arrays, class weights, and the tertile labels under `outputs/seg_results/`. Training writes checkpoints under `outputs/seg_models/`. The two evaluation scripts expect `unet_best.pth` and `segformer_best.pth` in that directory.
+### 3. Analyses
 
-Checkpoints, patch arrays, and the full-image prediction arrays are omitted from this repository because of size. The JSON summaries and the figures from the reported run are included.
+Each script is independent of the others and writes one JSON file under `outputs/seg_results/`.
 
-## Held-out scores
+| Script | Output | What it reports |
+|---|---|---|
+| `seg/10_score_recovery.py` | `score_recovery.json` | Infection-burden score computed from predicted masks against the score from reference masks: Pearson, Spearman, ICC(2,1), Bland–Altman limits, band agreement, quadratic weighted kappa, and a sensitivity grid over alternative weight triples |
+| `seg/11_metric_audit.py --include-validation` | `metric_audit.json` | Pooled per-class Dice with false positives from absent images itemised; per-image foreground Dice excluding jointly absent classes; bootstrap confidence intervals for every paired difference; the full-image protocol applied to the 852 validation images |
+| `seg/12_overlap_inference.py` | `overlap_inference.json` | Overlapping sliding-window inference with Hann-weighted aggregation and reflect padding, compared with the non-overlapping grid, including false-positive density at patch seams |
+| `seg/13_checkpoint_report.py` | `checkpoint_report.json` | Validation scores stored in each selected checkpoint |
+| `seg/14_fusion_weight_search.py` | `fusion_weight_search.json` | Seven combination rules besides the equal average, each selected on validation and applied once to test |
+| `seg/15_nnunet_prepare.py` | nnU-Net raw dataset | The box-derived masks in nnU-Net v2 format with the official split as fold 0, and the plan, train and predict commands |
+| `seg/16_multiseed_summary.py` | multi-seed summary | Aggregation of tagged runs across seeds under a matched training budget |
+| `seg/17_focal_ablation.py` | `focal_ablation.json` | Comparison of the implemented focal term with the formulation of Lin et al. at the saved checkpoints |
 
-Validation patches, from the saved training logs:
-
-| Model | Stopped | Best mean Dice | Highest binary Dice |
-|---|---|---|---|
-| U-Net (ResNet-34) | epoch 145 | 0.9445 at epoch 115 | 0.8017 |
-| SegFormer-B2 | epoch 109 | 0.9543 at epoch 79 | 0.8219 |
-
-The U-Net log records binary Dice 0.7923 at epoch 115. The SegFormer log does not record binary Dice at epoch 79. The training summary stores the highest SegFormer binary Dice, 0.8219.
-
-Full test images, one score per image. The ± term is the standard deviation across the 268 images.
-
-| Model | Mean Dice | Binary Dice | Pooled binary Dice |
-|---|---|---|---|
-| U-Net (ResNet-34) | 0.9184 ± 0.0853 | 0.7654 ± 0.1843 | 0.7878 |
-| SegFormer-B2 | 0.8721 ± 0.1065 | 0.7267 ± 0.1919 | 0.7730 |
-| Probability fusion | 0.9192 ± 0.0824 | 0.7905 ± 0.1544 | 0.8117 |
-
-On mean Dice, U-Net minus SegFormer-B2 is 0.0463 (bootstrap 95% interval 0.0311 to 0.0606; paired Wilcoxon p = 7.23×10⁻⁹). On binary Dice the same pairing gives p = 0.0065. Probability fusion minus U-Net is 0.0251 (p = 1.96×10⁻⁶). Probability fusion minus SegFormer-B2 is 0.0638 (p = 1.40×10⁻¹⁶).
-
-Pooled Dice on the test images that contain each class. An absent class is not given a score of 1.
-
-| Class | Images | U-Net | SegFormer-B2 | Probability fusion |
-|---|---|---|---|---|
-| Cast | 80 | 0.6871 | 0.6622 | 0.7179 |
-| Crystal | 42 | 0.8224 | 0.6736 | 0.8685 |
-| Epithelial cell | 75 | 0.8172 | 0.8339 | 0.8378 |
-| Epithelial nucleus | 23 | 0.6934 | 0.7162 | 0.7221 |
-| Erythrocyte | 48 | 0.8463 | 0.8604 | 0.8650 |
-| Leukocyte | 54 | 0.7787 | 0.7787 | 0.8100 |
-| Mycete | 39 | 0.8284 | 0.8169 | 0.8511 |
-
-Figures from this run:
-
-- `outputs/seg_figures/fig01_class_distribution.png`
-- `outputs/seg_figures/fig02_severity_distribution.png`
-- `outputs/seg_figures/fig03_sample_images.png`
-- `outputs/seg_figures/fig04_unet_training_curves.png`
-- `outputs/seg_figures/fig05_segformer_training_curves.png`
-- `outputs/seg_figures/fig06_dice_comparison.png`
-- `outputs/seg_figures/fig07_qualitative_comparison.png`
-- `outputs/seg_figures/fig08_seg_confusion_matrices.png`
-
-Numeric summaries: `outputs/seg_results/segmentation_evaluation.json`, `outputs/seg_results/ensemble_evaluation.json`, and `outputs/seg_results/segmentation_metrics.csv`.
-
-## Score recovery, metric audit and baselines
-
-Scripts `10` to `17` extend the original five stages. Each writes a JSON
-artefact under `outputs/seg_results/` and each is independent of the others.
-
-| Script | What it produces |
-|---|---|
-| `seg/10_score_recovery.py` | The infection-burden score computed from the **predicted** masks and compared with the score computed from the reference masks: Pearson, Spearman, ICC(2,1), Bland-Altman limits, band contingency table, quadratic weighted kappa, and a sensitivity grid over alternative weight triples |
-| `seg/11_metric_audit.py` | Pooled per-class Dice over all images with the false positives from the absent images itemised; per-image foreground Dice with jointly absent classes excluded; bootstrap confidence intervals for every paired difference; the same full-image protocol applied to the 852 validation images |
-| `seg/12_overlap_inference.py` | Overlapping sliding-window inference with Hann-weighted probability aggregation and reflect padding, scored against the non-overlapping grid, with the false-positive density measured inside and outside the old patch seams |
-| `seg/13_checkpoint_report.py` | The validation binary Dice **at** the selected epoch, read from `*_best.pth`, kept separate from the maximum over the run, together with the epoch span each maximum covers |
-| `seg/14_fusion_weight_search.py` | Seven combination rules besides the equal average, every hyperparameter selected on validation and applied once to test |
-| `seg/15_nnunet_prepare.py` | The box-derived masks in nnU-Net v2 raw format with the official split pinned as fold 0, and the plan, train and predict commands |
-| `seg/16_multiseed_summary.py` | Tagged runs aggregated across seeds, a check that the training budget really was identical, and whether a fusion gain holds in every seed |
-| `seg/17_focal_ablation.py` | The departure of the implemented focal term from Lin et al., per class and per true-class probability, and both losses measured at the saved checkpoints |
-
-### Two things worth knowing about the reported numbers
-
-**Pooled per-class Dice includes the false positives from images where the
-class is absent.** `pooled_class_dice` in `seg/04_seg_evaluation.py`
-accumulates `intersection`, `pred_pixels` and `gt_pixels` over every test
-image. Its `images_present` field is a count of the images containing the
-class, not a filter, so predicted pixels in an image whose reference lacks the
-class have always been in the denominator. `seg/11_metric_audit.py` prints the
-pool over all images beside the pool restricted to the images containing the
-class, so the two protocols can be compared directly.
-
-**The SegFormer-B2 run was resumed, so its history starts at epoch 19.**
-`seg/03_segformer_training.py` re-initialises `history` on `--resume`.
-`segformer_training_results.json` therefore records `num_epochs = 91` for a run
-that ended at epoch 109, the plotted curve begins at epoch 19, and a maximum
-taken over the history is a maximum over epochs 19 to 109 rather than over the
-whole run. Per-epoch binary Dice is recorded; what the results JSON does not
-hold is the value at the selected epoch, and `save_checkpoint` writes that into
-`segformer_best.pth`, where `seg/13_checkpoint_report.py` reads it.
+Scripts 15 and 16 prepare experiments that require further training runs; their results are not included here.
 
 ### Matched budgets and repeated seeds
 
-Both training scripts take `--seed`, `--batch-size`, `--epochs`,
-`--min-epochs`, `--lr`, `--patience`, `--focal-mode` and `--tag`, so a matched
-comparison is a matter of passing the same values to both:
+Both training scripts accept `--seed`, `--batch-size`, `--epochs`, `--min-epochs`, `--lr`, `--patience`, `--focal-mode` and `--tag`:
 
 ```bash
 for s in 1 2 3; do
@@ -177,32 +121,186 @@ done
 python seg/16_multiseed_summary.py --tags matched_s1 matched_s2 matched_s3
 ```
 
-Each run writes `outputs/seg_results/<model>_history_<tag>.json` with the
-per-epoch loss and Dice, the selected epoch, and the run configuration, and
-tags its checkpoints and figures so that several runs can coexist.
+Each tagged run writes `outputs/seg_results/<model>_history_<tag>.json` and tags its checkpoints and figures, so several runs can coexist.
 
-## Layout
+## Method summary
 
-| Path | Role |
+### Patches and loss
+
+Patches are cut after the official image split, and a patch with less than 0.5% foreground is discarded. This leaves 6,706 training patches (stride 256), 672 validation patches (stride 512) and 210 test patches (stride 512).
+
+Both networks minimise `0.5 Dice + 0.5 focal` with focal γ = 2 and inverse-frequency class weights. Training runs for at most 200 epochs, does not stop before epoch 100, and then stops after 30 epochs without an improvement in validation mean Dice.
+
+| | U-Net | SegFormer-B2 |
+|---|---|---|
+| Initialisation | ResNet-34, ImageNet | ADE20K, head replaced with 8 classes |
+| Batch size | 8 | 2 |
+| Learning rate | 1×10⁻⁴ | 6×10⁻⁵ |
+| Schedule | Cosine annealing with warm restarts | 5-epoch linear warm-up, then polynomial decay (power 0.9) |
+| Weight decay | 1×10⁻⁴ | 1×10⁻⁴ |
+| Encoder | Frozen through epoch 10, then trained at 0.1× the learning rate | Trained throughout |
+| Parameters | 24,437,384 | 27,352,776 |
+| Selected checkpoint | Epoch 115 | Epoch 79 |
+
+### Metrics
+
+- **Mean Dice** averages the seven foreground classes per image and scores a class absent from both prediction and reference as 1.
+- **Binary Dice** collapses every non-background label into one foreground class and gives no such credit.
+- **Pooled Dice** accumulates intersections and pixel counts over every image of the split, so false positives in images that lack a class are counted.
+
+### Infection-burden score
+
+Three area fractions are taken from each mask: mycete, erythrocytes and leukocytes together, and epithelium (cell plus nucleus). Each fraction is mapped through its training-set mid-rank distribution and combined with fixed weights:
+
+```
+S = 0.5 · rank(mycete) + 0.3 · rank(erythrocyte + leukocyte) + 0.2 · rank(epithelium)
+```
+
+The bands are cut at the 33.33rd and 66.67th percentiles of `S` on the training images, 0.4663 and 0.5188, and the same maps and cut-points are applied to validation and test.
+
+## Results
+
+All values below are produced by the scripts in this repository and stored under `outputs/seg_results/`.
+
+### Validation patches, selected checkpoints
+
+| Model | Selected epoch | Mean Dice | Binary Dice |
+|---|---|---|---|
+| U-Net (ResNet-34) | 115 | 0.9445 | 0.7923 |
+| SegFormer-B2 | 79 | 0.9543 | 0.8189 |
+
+### Full test images (268), non-overlapping windows
+
+One score per image; ± is the standard deviation across images.
+
+| Model | Mean Dice | Binary Dice | Pooled binary Dice |
+|---|---|---|---|
+| U-Net (ResNet-34) | 0.9184 ± 0.0853 | 0.7654 ± 0.1843 | 0.7878 |
+| SegFormer-B2 | 0.8721 ± 0.1065 | 0.7267 ± 0.1919 | 0.7730 |
+| Probability fusion | 0.9192 ± 0.0824 | 0.7905 ± 0.1544 | 0.8117 |
+
+Paired differences in per-image binary Dice, with bootstrap 95% intervals:
+
+| Comparison | Difference | 95% interval |
+|---|---|---|
+| U-Net − SegFormer-B2 | +0.0387 | 0.0139 to 0.0633 |
+| Fusion − U-Net | +0.0251 | 0.0093 to 0.0416 |
+| Fusion − SegFormer-B2 | +0.0638 | 0.0482 to 0.0806 |
+
+### Per-class pooled Dice, test set
+
+Pooled over all 268 test images. "Images" is the number of test images that contain the class.
+
+| Class | Images | U-Net | SegFormer-B2 | Probability fusion |
+|---|---|---|---|---|
+| Cast | 80 | 0.6871 | 0.6622 | 0.7179 |
+| Crystal | 42 | 0.8224 | 0.6736 | 0.8685 |
+| Epithelial cell | 75 | 0.8172 | 0.8339 | 0.8378 |
+| Epithelial nucleus | 23 | 0.6934 | 0.7162 | 0.7221 |
+| Erythrocyte | 48 | 0.8463 | 0.8604 | 0.8650 |
+| Leukocyte | 54 | 0.7787 | 0.7787 | 0.8100 |
+| Mycete | 39 | 0.8284 | 0.8169 | 0.8511 |
+
+### Effect of overlapping inference
+
+Per-image binary Dice on the test images. The ordering of the two networks depends on the inference protocol.
+
+| Model | Non-overlapping | Overlapping, Hann-weighted |
+|---|---|---|
+| U-Net (ResNet-34) | 0.7654 | 0.7874 |
+| SegFormer-B2 | 0.7267 | 0.7989 |
+| Probability fusion | 0.7905 | 0.8153 |
+
+### Fusion rules
+
+No rule fitted on validation improves on the equal average (per-image binary Dice, test).
+
+| Rule | Binary Dice |
 |---|---|
-| `seg/prepare_urinary_sediment.py` | Paint VOC boxes into masks |
-| `seg/01_seg_preprocessing.py` | Patches, class weights, tertile labels |
-| `seg/02_unet_training.py` | U-Net training |
-| `seg/03_segformer_training.py` | SegFormer-B2 training |
-| `seg/04_seg_evaluation.py` | Full-image test scores |
-| `seg/04b_ensemble_eval.py` | Probability fusion |
-| `seg/models/losses.py` | Dice and focal loss |
-| `utils/seg_data_utils.py` | Patches, augmentation, class weights |
-| `utils/seg_metrics.py` | Dice and the per-class scores |
-| `seg/10_score_recovery.py` | Score from predicted masks |
-| `seg/11_metric_audit.py` | Pooling, absent classes, paired CIs |
-| `seg/12_overlap_inference.py` | Overlapping weighted sliding window |
-| `seg/13_checkpoint_report.py` | Which epoch each number comes from |
-| `seg/14_fusion_weight_search.py` | Alternative combination rules |
-| `seg/15_nnunet_prepare.py` | nnU-Net v2 export |
-| `seg/16_multiseed_summary.py` | Seeds and matched budgets |
-| `seg/17_focal_ablation.py` | Focal formulation ablation |
+| Equal average | 0.7905 |
+| Scalar weight (selected 0.5) | 0.7905 |
+| Per-pixel maximum | 0.7904 |
+| Temperature scaling (T = 0.5) | 0.7892 |
+| Logit mean | 0.7890 |
+| Per-class weight | 0.7876 |
+| Class switch | 0.7631 |
+
+### Recovery of the infection-burden score
+
+Score computed from predicted masks against the score from reference masks, 268 test images.
+
+| Model | Pearson r | ICC(2,1) | MAE | Exact band | Within one band | Weighted κ |
+|---|---|---|---|---|---|---|
+| U-Net (ResNet-34) | 0.894 | 0.892 | 0.020 | 87.3% | 97.8% | 0.851 |
+| SegFormer-B2 | 0.806 | 0.774 | 0.037 | 81.0% | 95.1% | 0.751 |
+| Probability fusion | 0.862 | 0.850 | 0.025 | 85.4% | 96.6% | 0.812 |
+
+### Figures
+
+All figures are in `outputs/seg_figures/`.
+
+| File | Content |
+|---|---|
+| `fig01_class_distribution.png` | Class pixel distribution |
+| `fig02_severity_distribution.png` | Burden-band distribution |
+| `fig03_sample_images.png` | Sample images with box-derived masks |
+| `fig04_unet_training_curves.png` | U-Net training curves |
+| `fig05_segformer_training_curves.png` | SegFormer-B2 training curves |
+| `fig06_dice_comparison.png` | Per-class Dice comparison |
+| `fig07_qualitative_comparison.png` | Qualitative predictions |
+| `fig08_seg_confusion_matrices.png` | Pixel confusion matrices |
+| `fig09_score_recovery_scatter.png` | Predicted against reference score |
+| `fig10_score_bland_altman.png` | Bland–Altman plots of the score |
+| `fig11_band_confusion.png` | Burden-band confusion matrices |
+| `fig12_seam_artifacts.png` | False positives at patch seams |
+| `fig13_focal_modulation.png` | Focal modulation comparison |
+
+## Repository layout
+
+```
+seg/
+  prepare_urinary_sediment.py    paint VOC boxes into masks
+  01_seg_preprocessing.py        patches, class weights, tertile labels
+  02_unet_training.py            U-Net training
+  03_segformer_training.py       SegFormer-B2 training
+  04_seg_evaluation.py           full-image test scores
+  04b_ensemble_eval.py           probability fusion
+  10_score_recovery.py           score from predicted masks
+  11_metric_audit.py             pooling, absent classes, paired intervals
+  12_overlap_inference.py        overlapping weighted sliding window
+  13_checkpoint_report.py        scores stored in the checkpoints
+  14_fusion_weight_search.py     alternative combination rules
+  15_nnunet_prepare.py           nnU-Net v2 export
+  16_multiseed_summary.py        seeds and matched budgets
+  17_focal_ablation.py           focal formulation ablation
+  models/losses.py               Dice and focal loss
+utils/
+  seg_data_utils.py              patches, augmentation, class weights
+  seg_metrics.py                 Dice, pooled scores, bootstrap intervals
+outputs/
+  seg_results/                   JSON and CSV summaries
+  seg_figures/                   figures
+```
+
+Checkpoints, patch arrays and full-image prediction arrays are excluded because of their size.
+
+## Citation
+
+If you use this code or these results, please cite the paper. The entry will be updated on publication.
+
+```bibtex
+@unpublished{abrar_urine_sediment_segmentation,
+  title  = {Box-supervised multi-class segmentation of urine sediment microscopy:
+            a {U-Net} and {SegFormer} benchmark with probability fusion and recovery
+            of an image-level infection-burden score from predicted masks},
+  author = {Abrar, Muhammad Faisal and Umair, M Khurram and Waheed, Rabbia and
+            Muhammad, Jaysh and Ali, Sikandar and Lee, It Ee and Jan, Salman},
+  note   = {Manuscript under review}
+}
+```
+
+Please also credit the authors of the [Urinary Sediment Dataset](https://github.com/174614361/Urinary-Sediment-Dataset).
 
 ## License
 
-MIT. See [LICENSE](LICENSE).
+Released under the MIT License. See [LICENSE](LICENSE).
